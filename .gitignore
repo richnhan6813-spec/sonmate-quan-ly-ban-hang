@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+*.log
+*.bak
+.clasp.json
+.clasprc.json
+credentials.json
+.env
