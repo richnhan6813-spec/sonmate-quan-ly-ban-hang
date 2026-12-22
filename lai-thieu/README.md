@@ -8,6 +8,7 @@ Một file `Code.gs` duy nhất. Tên cửa hàng, địa chỉ, điện thoại
 - Công nợ khách hàng và nhà cung cấp, điều chỉnh công nợ
 - Hóa đơn mẫu hiện đại có mã QR VietQR, in, lưu PDF, gửi ảnh cho khách
 - Phiếu bán mẫu cũ vẫn giữ nguyên
+- Sửa phiếu bán khi xuất nhầm hàng: đổi hàng, số lượng, giá, khách, ngày, cước. Công nợ và tồn kho tự tính lại, có ghi nhật ký (chỉ quản trị)
 - Phân quyền quản trị và nhân viên, nhật ký thao tác
 - Sao lưu, xóa dữ liệu có kiểm soát, xuất Excel
 - Mục Trợ giúp trong ứng dụng

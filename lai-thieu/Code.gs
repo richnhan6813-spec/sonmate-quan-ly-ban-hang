@@ -232,7 +232,7 @@ body.simple #toast{bottom:20px}
 <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></symbol>
 <symbol id="i-cog2" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></symbol>
-<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 015 .9c0 1.7-2.5 2.1-2.5 3.6M12 17h.01"/></symbol></defs></svg>
+<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 015 .9c0 1.7-2.5 2.1-2.5 3.6M12 17h.01"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol></defs></svg>
 
 <div id="login" class="auth hidden">
  <div class="hero"><h1>Quản lý<br>bán hàng</h1><p>Bán hàng, công nợ, nhập hàng và tồn kho trên một nơi duy nhất, dùng được cả trên điện thoại và máy tính.</p>
@@ -343,7 +343,7 @@ function startApp() {
 var NAV = [['home', 'Tổng quan', 'home', 0], ['ban', 'Bán hàng', 'cart', 0], ['phieu', 'Phiếu bán', 'doc', 0], ['hd', 'Hóa đơn', 'receipt', 0], ['kh', 'Khách hàng', 'users', 0], ['no', 'Công nợ', 'wallet', 0], ['nhap', 'Nhập hàng', 'in', 0], ['kho', 'Kho hàng', 'box', 0], ['sp', 'Sản phẩm', 'tag', 0], ['ncc', 'Nhà cung cấp', 'truck', 0], ['tc', 'Thu - chi', 'cash', 0], ['cp', 'Chi phí', 'cog2', 1], ['bc', 'Báo cáo', 'chart', 1], ['cai', 'Tài khoản & cài đặt', 'cog', 0], ['help', 'Trợ giúp', 'help', 0]];
 var MAIN = ['home', 'ban', 'no', 'kho'];
 function navList() { return NAV.filter(function (n) { return !n[3] || S.role === 'admin'; }); }
-function title(v) { for (var i = 0; i < NAV.length; i++) if (NAV[i][0] === v) return NAV[i][1]; return ''; }
+function title(v) { if (v === 'sua') return 'Sửa phiếu bán'; for (var i = 0; i < NAV.length; i++) if (NAV[i][0] === v) return NAV[i][1]; return ''; }
 function applyBrand() {
   var n = (S.cfg && S.cfg.ngan) || 'Quản lý bán hàng', b = document.querySelector('#side .brand');
   if (b && b.lastChild) b.lastChild.nodeValue = n;
@@ -361,7 +361,7 @@ function buildNav() {
   };
 }
 function go(v, arg) {
-  S.view = v; $('ttl').textContent = title(v); if ($('thome')) $('thome').classList.toggle('hidden', !(S.ui === 'don' && v !== 'home'));
+  S.view = v; S.onSum = null; $('ttl').textContent = title(v); if ($('thome')) $('thome').classList.toggle('hidden', !(S.ui === 'don' && v !== 'home'));
   Array.prototype.forEach.call(document.querySelectorAll('#snav a,#bn a[data-v]'), function (a) { a.classList.toggle('on', a.getAttribute('data-v') === v); });
   $('more').classList.toggle('on', MAIN.indexOf(v) < 0);
   $('main').innerHTML = skel(); window.scrollTo(0, 0);
@@ -419,6 +419,7 @@ function sum(mode) {
   var c = $('f_cuoc') ? (+$('f_cuoc').value || 0) : 0;
   if ($('tong')) $('tong').textContent = fmt(t) + ' đ';
   if ($('tong2')) $('tong2').textContent = fmt(t + c) + ' đ';
+  if (S.onSum) S.onSum(t + c);
 }
 function pickCust(inputId) { return maOf($(inputId).value); }
 function newCustForm(done) {
@@ -504,8 +505,9 @@ V.phieu = function (arg) {
   arg = arg || {};
   if (arg.id) {
     return call('getDoc', {id: arg.id}).then(function (d) {
-      $('main').innerHTML = '<div class="noprint"><div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap"><button class="btn" id="shr">' + ic('in') + 'Gửi ảnh cho khách</button><button class="btn soft" id="pr">' + ic('print') + 'In / Lưu PDF</button><button class="btn sec" id="bk">' + ic('back') + 'Danh sách</button>' + (isAdm() ? '<button class="btn red" id="dl">' + ic('x') + 'Xóa phiếu</button>' : '') + '</div></div>' + docHTML(d);
+      $('main').innerHTML = '<div class="noprint"><div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap"><button class="btn" id="shr">' + ic('in') + 'Gửi ảnh cho khách</button><button class="btn soft" id="pr">' + ic('print') + 'In / Lưu PDF</button><button class="btn sec" id="bk">' + ic('back') + 'Danh sách</button>' + (isAdm() ? '<button class="btn soft" id="ed">' + ic('edit') + 'Sửa phiếu</button><button class="btn red" id="dl">' + ic('x') + 'Xóa phiếu</button>' : '') + '</div></div>' + docHTML(d);
       $('pr').onclick = function () { window.print(); }; $('shr').onclick = function () { shareInvoice(d); }; $('bk').onclick = function () { go('phieu'); };
+      if (isAdm()) $('ed').onclick = function () { go('sua', {id: d.id, back: 'phieu'}); };
       if (isAdm()) $('dl').onclick = function () {
         confirmBox('Xóa phiếu ' + d.id + ' của ' + d.kh.ten + '? Các dòng hàng bị xóa khỏi Bán hàng và Lịch sử mua, tồn kho được hoàn lại. Công nợ của khách giảm ' + fmt(d.tong + d.cuoc - d.thu) + ' đ (từ ' + fmt(d.conno) + ' đ còn ' + fmt(d.conno - d.tong - d.cuoc + d.thu) + ' đ)' + (d.thu ? ', phiếu thu ghi kèm khi bán (' + fmt(d.thu) + ' đ) cũng bị xóa' : '') + '. Phiếu thu khác có ghi số phiếu này cũng bị xóa. Có ghi nhật ký.', 'Xóa phiếu').then(function (y) {
           if (y) guard($('dl'), function () { return call('delDoc', {id: d.id}).then(function (r) { toast('Đã xóa phiếu ' + d.id + '. Công nợ ' + r.ten + ': ' + fmt(r.truoc) + ' → ' + fmt(r.sau) + ' đ'); return reload().then(function () { go('phieu'); }); }); });
@@ -739,8 +741,9 @@ V.hd = function (arg) {
   arg = arg || {};
   if (arg.id) {
     return call('getDoc', {id: arg.id}).then(function (d) {
-      $('main').innerHTML = '<div class="noprint"><div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap"><button class="btn" id="shr">' + ic('in') + 'Gửi ảnh cho khách</button><button class="btn soft" id="pr">' + ic('print') + 'In / Lưu PDF</button><button class="btn sec" id="bk">' + ic('back') + 'Danh sách</button>' + (isAdm() ? '<button class="btn red" id="dl">' + ic('x') + 'Xóa hóa đơn</button>' : '') + '</div></div>' + hdHTML(d);
+      $('main').innerHTML = '<div class="noprint"><div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap"><button class="btn" id="shr">' + ic('in') + 'Gửi ảnh cho khách</button><button class="btn soft" id="pr">' + ic('print') + 'In / Lưu PDF</button><button class="btn sec" id="bk">' + ic('back') + 'Danh sách</button>' + (isAdm() ? '<button class="btn soft" id="ed">' + ic('edit') + 'Sửa hóa đơn</button><button class="btn red" id="dl">' + ic('x') + 'Xóa hóa đơn</button>' : '') + '</div></div>' + hdHTML(d);
       $('pr').onclick = function () { window.print(); }; $('shr').onclick = function () { shareInvoice(d, hdCanvas); }; $('bk').onclick = function () { go('hd'); };
+      if (isAdm()) $('ed').onclick = function () { go('sua', {id: d.id, back: 'hd'}); };
       if (isAdm()) $('dl').onclick = function () {
         confirmBox('Xóa hóa đơn ' + d.id + ' của ' + d.kh.ten + '? Các dòng hàng bị xóa khỏi Bán hàng và Lịch sử mua, tồn kho được hoàn lại. Công nợ của khách giảm ' + fmt(d.tong + d.cuoc - d.thu) + ' đ (từ ' + fmt(d.conno) + ' đ còn ' + fmt(d.conno - d.tong - d.cuoc + d.thu) + ' đ). Có ghi nhật ký.', 'Xóa hóa đơn').then(function (y) {
           if (y) guard($('dl'), function () { return call('delDoc', {id: d.id}).then(function (r) { toast('Đã xóa hóa đơn ' + d.id + '. Công nợ ' + r.ten + ': ' + fmt(r.truoc) + ' → ' + fmt(r.sau) + ' đ'); return reload().then(function () { go('hd'); }); }); });
@@ -766,6 +769,58 @@ V.help = function () {
   $('main').innerHTML = head('Trợ giúp', 'Cần hỗ trợ hoặc góp ý, liên hệ trực tiếp qua Zalo') + '<div class="card hlp"><h3>Liên hệ hỗ trợ</h3><p class="mut">Zalo: <b>' + Z + '</b></p><div class="row" style="margin-top:10px"><a class="btn" href="https://zalo.me/' + Z + '" target="_blank" rel="noopener">Nhắn Zalo</a><a class="btn soft" href="tel:' + Z + '">Gọi điện</a><button class="btn sec" id="hcp">Sao chép số</button></div></div>' +
     '<div class="card hlp"><h3>Hướng dẫn nhanh</h3><ol><li><b>Bán hàng:</b> chọn khách, chọn sản phẩm, nhập số lượng rồi lưu phiếu.</li><li><b>Hóa đơn:</b> mở hóa đơn để in, lưu PDF hoặc gửi ảnh cho khách qua Zalo.</li><li><b>Mã QR chuyển khoản:</b> vào Tài khoản và cài đặt, điền ô Thanh toán dạng "STK: 123456789 - Techcombank - TEN CHU TK".</li><li><b>Công nợ:</b> xem nợ từng khách, thu tiền và điều chỉnh công nợ.</li><li><b>Nhập hàng, Kho hàng:</b> nhập hàng từ nhà cung cấp, theo dõi tồn kho.</li><li><b>Quên mật khẩu:</b> nhờ quản trị viên đặt lại trong Tài khoản và cài đặt.</li></ol></div>';
   $('hcp').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(Z) : Promise.reject()).then(function () { toast('Đã sao chép số Zalo ' + Z); }).catch(function () { toast('Số Zalo: ' + Z); }); };
+};
+/* ----- sửa phiếu bán (xuất nhầm hàng, sai số lượng, giá, khách, cước) ----- */
+V.sua = function (arg) {
+  arg = arg || {};
+  var back = arg.back || 'phieu';
+  return Promise.all([call('getDoc', {id: arg.id}), reload()]).then(function (r) {
+    var d = r[0], goal = d.tong + d.cuoc;
+    /* tồn khả dụng khi sửa = tồn hiện tại cộng lại số lượng của chính phiếu này */
+    d.items.forEach(function (i) { var p = prodOf(i.ma); if (p) p.ton += i.sl; });
+    $('main').innerHTML = dl() + head('Sửa phiếu ' + d.id, 'Sửa xong bấm Lưu. Số phiếu giữ nguyên, công nợ và tồn kho tự tính lại, có ghi nhật ký.') +
+      '<div class="card"><div class="row"><div><label>Ngày bán</label><input id="f_ngay" type="date" value="' + esc(d.iso || today()) + '"></div><div><label>Khách hàng</label><input id="f_khach" list="dlc" value="' + esc(d.kh.ma + ' - ' + d.kh.ten) + '"></div></div></div>' +
+      '<div class="card"><h3 style="margin-bottom:6px">Mặt hàng</h3><p class="mut" style="margin:0 0 12px">Xuất nhầm hàng: chọn lại sản phẩm ở dòng đó, giá sẽ tự lấy theo giá bán của sản phẩm mới. Bỏ dòng nhầm bằng nút x.</p><div id="lines"></div><button class="btn soft sm" id="addl" type="button">' + ic('plus') + 'Thêm dòng</button>' +
+      '<div class="row"><div><label>Cước vận chuyển (thu hộ)</label><input id="f_cuoc" type="number" inputmode="numeric" min="0" value="' + (d.cuoc || '') + '" placeholder="0"></div></div>' +
+      '<div class="tot"><span>Tiền hàng (doanh thu)</span><b id="tong">0 đ</b></div><div class="tot" style="margin-top:-4px"><span>Khách phải trả (hàng + cước)</span><b id="tong2">0 đ</b></div>' +
+      '<div id="e_no" class="card" style="background:#f8fafc;margin:12px 0 0;font-size:14px"></div>' +
+      '<div class="row" style="margin-top:14px"><button class="btn sec" id="e_cancel" type="button">Hủy</button><button class="btn" id="save" type="button">Lưu thay đổi</button></div></div>';
+    var box = $('lines');
+    d.items.forEach(function (it) {
+      addLine(box, 'ban');
+      var ln = box.lastChild, lm = ln.querySelector('.lm');
+      lm.value = it.ma + ' - ' + it.ten; ln.querySelector('.ls').value = it.sl; ln.querySelector('.lg').value = it.gia; ln.setAttribute('data-ma', it.ma);
+      lm.onchange = function () {
+        var m = maOf(lm.value);
+        if (m !== ln.getAttribute('data-ma')) { ln.setAttribute('data-ma', m); ln.querySelector('.lg').value = ''; sum('ban'); }
+      };
+    });
+    $('addl').onclick = function () { addLine(box, 'ban'); };
+    $('f_cuoc').oninput = function () { sum('ban'); };
+    var newTot = goal;
+    function note() {
+      var km = pickCust('f_khach'), c = custOf(km), same = km === d.kh.ma, delta = newTot - goal, t;
+      if (same) t = 'Công nợ ' + esc(d.kh.ten) + ': <b>' + fmt(d.conno) + ' đ</b> → <b>' + fmt(d.conno + delta) + ' đ</b>' + (delta ? ' (' + (delta > 0 ? 'tăng ' : 'giảm ') + fmt(Math.abs(delta)) + ' đ)' : ' (không đổi)');
+      else t = '<b>Đổi khách:</b> công nợ ' + esc(d.kh.ten) + ' giảm ' + fmt(goal) + ' đ, công nợ ' + esc(c ? c.ten : '(chưa chọn khách)') + ' tăng ' + fmt(newTot) + ' đ.' + (d.thu ? ' Khoản khách trả ngay ' + fmt(d.thu) + ' đ ghi kèm phiếu này cũng chuyển sang khách mới.' : '');
+      $('e_no').innerHTML = t;
+    }
+    S.onSum = function (t) { newTot = t; note(); };
+    $('f_khach').oninput = note; sum('ban');
+    function leave() { return reload().then(function () { go(back, {id: d.id}); }); }
+    $('e_cancel').onclick = leave;
+    $('save').onclick = function () {
+      var items = readLines(box, 'ban');
+      if (!items.length) { toast('Phiếu phải còn ít nhất một mặt hàng. Muốn bỏ cả phiếu hãy dùng "Xóa phiếu".', true); return; }
+      confirmBox('Lưu thay đổi phiếu ' + d.id + '? Tổng phải trả ' + fmt(goal) + ' đ → ' + fmt(newTot) + ' đ. Nội dung cũ được ghi trong nhật ký để đối chiếu.', 'Lưu thay đổi').then(function (y) {
+        if (y) guard($('save'), function () {
+          return call('editDoc', {id: d.id, ngay: $('f_ngay').value, khach: pickCust('f_khach'), cuoc: $('f_cuoc').value, items: items}).then(function (r2) {
+            toast('Đã sửa phiếu ' + r2.id + '. Công nợ ' + r2.ten + ': ' + fmt(r2.truoc) + ' → ' + fmt(r2.sau) + ' đ');
+            return leave();
+          });
+        });
+      });
+    };
+  });
 };
 /* ----- khách hàng ----- */
 V.kh = function () {
@@ -1726,16 +1781,77 @@ function getDoc_(p, se) {
   D.ban.forEach(function (b) {
     if (b.id !== id) return;
     var c = lineCalc_(D, b);
-    if (!h) h = { ngay: dmy_(b.ngay), kh: b.kh, cuoc: 0 };
+    if (!h) h = { ngay: dmy_(b.ngay), iso: key_(b.ngay), kh: b.kh, cuoc: 0 };
     h.cuoc += b.cuoc;
-    items.push({ ten: c.p.ten, dvt: c.p.dvt, sl: b.sl, gia: c.gia, tt: c.tt });
+    items.push({ ma: b.ma, ten: c.p.ten, dvt: c.p.dvt, sl: b.sl, gia: c.gia, tt: c.tt });
     tong += c.tt;
   });
   if (!h) throw new Error('Không tìm thấy phiếu ' + id);
   var kh = D.khm[h.kh] || { ten: h.kh, sdt: '', diachi: '' };
   var P = phieu_(D), m = debtKh_(D, P), thu = 0;
   D.thu.forEach(function (t) { if (t.nd === 'Thu khi bán ' + id) thu += t.tien; });
-  return { id: id, ngay: h.ngay, kh: { ma: h.kh, ten: kh.ten, sdt: kh.sdt, diachi: kh.diachi }, items: items, tong: tong, cuoc: h.cuoc, thu: thu, conno: m[h.kh] ? m[h.kh].con : 0, cfg: cfg_() };
+  return { id: id, ngay: h.ngay, iso: h.iso, kh: { ma: h.kh, ten: kh.ten, sdt: kh.sdt, diachi: kh.diachi }, items: items, tong: tong, cuoc: h.cuoc, thu: thu, conno: m[h.kh] ? m[h.kh].con : 0, cfg: cfg_() };
+}
+/* sửa phiếu bán (xuất nhầm hàng, sai số lượng, sai giá, sai khách, sai cước).
+   Giữ nguyên số phiếu. Công nợ và tồn kho tự tính lại vì chúng được tính từ các dòng bán.
+   Kiểm tra đủ điều kiện trước, chỉ ghi khi mọi thứ hợp lệ. Ghi nhật ký giá trị trước và sau. */
+function lineTxt_(ma, sl, gia, D) { var p = D.pm[ma]; return (p ? p.ten : ma) + ' x' + sl + (gia === '' || gia == null ? '' : ' @' + gia); }
+function editDoc_(p, se) {
+  var id = String(p.id || ''), D = data_();
+  var old = D.ban.filter(function (b) { return b.id === id; });
+  if (!old.length) throw new Error('Không tìm thấy phiếu ' + id);
+  var khCu = old[0].kh, kh = String(p.khach || khCu);
+  if (!D.khm[kh]) throw new Error('Hãy chọn khách hàng (hoặc thêm khách mới trước).');
+  var ngay = p.ngay ? parseDate_(p.ngay) : old[0].ngay;
+  var items = (p.items || []).filter(function (i) { return i.ma || i.sl; });
+  if (!items.length) throw new Error('Phiếu phải còn ít nhất một mặt hàng. Muốn bỏ cả phiếu hãy dùng "Xóa phiếu".');
+  var need = {};
+  items.forEach(function (i) {
+    var pr = D.pm[i.ma];
+    if (!pr) throw new Error('Mã sản phẩm không có: ' + i.ma);
+    var sl = num_(i.sl);
+    if (!(sl > 0)) throw new Error('Số lượng phải lớn hơn 0: ' + pr.ten);
+    if (i.gia !== '' && i.gia != null && !(num_(i.gia) >= 0)) throw new Error('Giá không hợp lệ: ' + pr.ten);
+    need[i.ma] = (need[i.ma] || 0) + sl;
+  });
+  /* tồn khả dụng = tồn khi chưa tính phiếu này */
+  var Dx = {}; Object.keys(D).forEach(function (k) { Dx[k] = D[k]; });
+  Dx.ban = D.ban.filter(function (b) { return b.id !== id; });
+  var st = stockMap_(Dx);
+  Object.keys(need).forEach(function (ma) {
+    if (st[ma].ton < need[ma] - 1e-9) throw new Error('Không đủ tồn: ' + D.pm[ma].ten + ' (còn ' + st[ma].ton + ', cần ' + need[ma] + ').');
+  });
+  var cuoc = Math.max(0, num_(p.cuoc));
+  var khCuTen = D.khm[khCu] ? D.khm[khCu].ten : khCu, noCu = (debtKh_(D, phieu_(D))[khCu] || { con: 0 }).con;
+  var noMoiTruoc = (debtKh_(D, phieu_(D))[kh] || { con: 0 }).con;
+  var truocTxt = old.map(function (b) { return lineTxt_(b.ma, b.sl, b.gia, D); }).join('; ') + ' · cước ' + old.reduce(function (t, b) { return t + b.cuoc; }, 0) + ' · ' + khCuTen + ' · ' + dmy_(old[0].ngay);
+  var sh = sheet_('Bán hàng'), rows = old.map(function (b) { return b.row; }), n = items.length, m = old.length, k;
+  for (k = 0; k < Math.min(n, m); k++) {
+    var r = rows[k], it = items[k], gia = it.gia === '' || it.gia == null ? '' : num_(it.gia);
+    sh.getRange(r, 1, 1, 3).setValues([[ngay, id, kh]]);
+    sh.getRange(r, 5, 1, 3).setValues([[it.ma, num_(it.sl), gia]]);
+    sh.getRange(r, 12).setValue(k === 0 && cuoc > 0 ? cuoc : '');
+    if (old[k].ma !== it.ma) sh.getRange(r, 14).clearContent();
+  }
+  if (n < m) rows.slice(n).sort(function (x, y) { return y - x; }).forEach(function (r) { delRowBan_(sh, r); });
+  if (n > m) {
+    var r0 = lastRow_(sh, 2) + 1, a = [], b = [], c = [];
+    ensureRows_(sh, r0 + (n - m));
+    items.slice(m).forEach(function (it) { a.push([ngay, id, kh]); b.push([it.ma, num_(it.sl), it.gia === '' || it.gia == null ? '' : num_(it.gia)]); c.push(['']); });
+    sh.getRange(r0, 1, n - m, 3).setValues(a); sh.getRange(r0, 5, n - m, 3).setValues(b); sh.getRange(r0, 12, n - m, 1).setValues(c);
+  }
+  /* đổi khách thì phiếu thu ghi kèm khi bán cũng chuyển theo */
+  var chuyen = 0;
+  if (kh !== khCu) {
+    var ts = sheet_('Phiếu thu'), tv = rd_('Phiếu thu', 6);
+    tv.forEach(function (t, i) { if (String(t[2]) === khCu && String(t[5]) === 'Thu khi bán ' + id) { ts.getRange(i + 2, 3).setValue(kh); chuyen++; } });
+  }
+  var D2 = data_(), d2 = debtKh_(D2, phieu_(D2)), tong = 0;
+  items.forEach(function (i) { var pr = D2.pm[i.ma]; tong += num_(i.sl) * (i.gia === '' || i.gia == null ? pr.giaban : num_(i.gia)); });
+  var sauTxt = items.map(function (i) { return lineTxt_(i.ma, num_(i.sl), i.gia, D2); }).join('; ') + ' · cước ' + cuoc + ' · ' + D2.khm[kh].ten + ' · ' + dmy_(ngay);
+  var noMoi = (d2[kh] || { con: 0 }).con;
+  log_(se, 'Sửa phiếu bán', id, 'TRƯỚC: ' + truocTxt + ' || SAU: ' + sauTxt + ' · nợ ' + D2.khm[kh].ten + ' ' + Math.round(kh === khCu ? noCu : noMoiTruoc) + ' → ' + Math.round(noMoi) + (kh !== khCu ? ' · nợ ' + khCuTen + ' ' + Math.round(noCu) + ' → ' + Math.round((d2[khCu] || { con: 0 }).con) : '') + (chuyen ? ' · chuyển ' + chuyen + ' phiếu thu kèm theo' : ''));
+  return { id: id, tong: tong, cuoc: cuoc, ten: D2.khm[kh].ten, truoc: kh === khCu ? noCu : noMoiTruoc, sau: noMoi, doiKhach: kh !== khCu, tenCu: khCuTen, truocCu: noCu, sauCu: (d2[khCu] || { con: 0 }).con };
 }
 function delDoc_(p, se) {
   var id = String(p.id || ''), sh = sheet_('Bán hàng'), D = data_();
@@ -2103,7 +2219,7 @@ var ACTIONS_ = {
   products: { fn: products_ }, saveProduct: { write: true, admin: true, fn: saveProduct_ },
   customers: { fn: custs_ }, saveCust: { write: true, fn: saveCust_ },
   suppliers: { fn: suppliers_ }, saveSupplier: { write: true, fn: saveSupplier_ },
-  sale: { write: true, fn: sale_ }, docs: { fn: docs_ }, getDoc: { fn: getDoc_ }, delDoc: { write: true, admin: true, fn: delDoc_ }, adjDebt: { write: true, admin: true, fn: adjDebt_ }, setCfg: { write: true, admin: true, fn: setCfg_ },
+  sale: { write: true, fn: sale_ }, docs: { fn: docs_ }, getDoc: { fn: getDoc_ }, delDoc: { write: true, admin: true, fn: delDoc_ }, editDoc: { write: true, admin: true, fn: editDoc_ }, adjDebt: { write: true, admin: true, fn: adjDebt_ }, setCfg: { write: true, admin: true, fn: setCfg_ },
   purchase: { write: true, fn: purchase_ }, receipt: { write: true, fn: receipt_ }, payment: { write: true, fn: payment_ },
   listThu: { fn: listThu_ }, listChi: { fn: listChi_ }, delTx: { write: true, admin: true, fn: delTx_ },
   listCP: { admin: true, fn: listCP_ }, addCP: { write: true, admin: true, fn: addCP_ }, delCP: { write: true, admin: true, fn: delCP_ },
