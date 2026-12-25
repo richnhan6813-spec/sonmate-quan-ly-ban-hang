@@ -1,11 +1,12 @@
 # Sonmate - Quản lý bán hàng
 
-Các ứng dụng quản lý chạy trên Google Sheets và Google Apps Script, dùng được trên điện thoại và máy tính. Mỗi ứng dụng (lai-thieu, unicity) gồm **một file `Code.gs` duy nhất** (đã nhúng sẵn giao diện), dán vào Apps Script là chạy.
+Các ứng dụng quản lý chạy trên Google Sheets và Google Apps Script, dùng được trên điện thoại và máy tính. Mỗi ứng dụng (lai-thieu, unicity, rentflow) gồm **một file `Code.gs` duy nhất** (đã nhúng sẵn giao diện), dán vào Apps Script là chạy.
 
 | Thư mục | Dùng cho | Nội dung chính |
 |---|---|---|
 | [`lai-thieu`](lai-thieu) | Cửa hàng bán lẻ, bán sỉ (bản Lái Thiêu Fruit, dùng chung cho mọi cửa hàng) | Bán hàng, công nợ, nhập hàng, kho, thu chi, hóa đơn có mã QR chuyển khoản, gửi ảnh hóa đơn |
 | [`unicity`](unicity) | Nhà phân phối Unicity | Bán hàng, kho, cho mượn và trả hàng, PV, lãi, chăm sóc khách giảm cân, nhắc liệu trình, lịch sử hoạt động |
+| [`rentflow`](rentflow) | Chủ nhà trọ, nhà cho thuê (RENTFLOW – Rental Management) | Phòng theo tầng, người ở và ảnh CCCD, hợp đồng, nội quy, phiếu thu tiền điện nước có mã QR, đặt cọc, nhật ký, xuất Excel |
 | [`tools`](tools) | Người quản trị | `NhanBan.gs`: bộ nhân bản file mẫu cho từng khách |
 
 ## Cài đặt nhanh
